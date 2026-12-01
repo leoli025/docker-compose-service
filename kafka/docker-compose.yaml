@@ -9,12 +9,11 @@ services:
       - "9092:9092"
     environment:
       # --- KRaft 模式核心配置 ---
+      # 多节点集群才需各节点设置相同的 CLUSTER_ID
       # 节点ID，单节点设置为1
       KAFKA_NODE_ID: 1
       # 进程角色，同时作为 broker 和 controller
       KAFKA_PROCESS_ROLES: broker,controller
-      # 集群唯一ID，可使用命令生成: uuidgen | tr -d '-'
-      KAFKA_CLUSTER_ID: "F9C21923AB7A44F787C1B19EBA42328F"
 
       # --- 监听器配置 ---
       # 定义 Kafka 内部使用的监听器

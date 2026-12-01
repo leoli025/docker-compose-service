@@ -1,0 +1,28 @@
+{
+  "name": "mysql-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.mysql.MySqlConnector",
+    "tasks.max": "1",
+    "database.hostname": "mysql-server",
+    "database.port": "3306",
+    "database.user": "root",
+    "database.password": "root",
+    "database.server.id": "10086",
+
+    "database.include.list": "my-db",
+    "table.include.list": "my-db.user",
+    "topic.prefix": "mysql-local",
+
+    "snapshot.mode": "initial",
+    "snapshot.locking.mode": "minimal",
+    "snapshot.fetch.size": "2048",
+    "skipped.operations": "none",
+    "decimal.handling.mode": "string",
+    "include.schema.changes": "false",
+
+    "heartbeat.interval.ms": "10000",
+
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+    "schema.history.internal.kafka.topic": "schema-changes.my-db"
+  }
+}

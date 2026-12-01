@@ -1,0 +1,77 @@
+services:
+  debezium:
+    image: quay.io/debezium/connect:latest
+    container_name: debezium
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    ports:
+      # Kafka Connect REST API:注册/查询/删除 connector、查看任务状态都走这个端口
+      - "18083:8083"
+
+    environment:
+      # ---------- Kafka 连接 ----------
+      # Kafka broker 地址;用容器名访问,所以本容器必须加入 kafka 所在网络(见 networks)
+      - BOOTSTRAP_SERVERS=kafka:9092
+      # Connect 集群组名;多个 Connect 实例组成集群时需一致
+      - GROUP_ID=debezium-cluster
+
+      # ---------- Connect 内部元数据(全部存进 Kafka topic,不落本地磁盘) ----------
+      # connector 配置存储 topic
+      - CONFIG_STORAGE_TOPIC=debezium_configs
+      # connector offset(CDC 位点)存储 topic,建议多分区(默认 25)且 compact
+      - OFFSET_STORAGE_TOPIC=debezium_offsets
+      # connector/task 状态存储 topic
+      - STATUS_STORAGE_TOPIC=debezium_statuses
+      # 三个存储 topic 的副本因子;单节点 Kafka 必须为 1,
+      # 否则 Connect 创建 topic 时会因副本数大于 broker 数而失败(默认是 3)
+      - CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR=1
+      - CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR=1
+      - CONNECT_STATUS_STORAGE_REPLICATION_FACTOR=1
+
+      # ---------- 消息序列化 ----------
+      # 默认使用 JSON 转换器;若接入 Schema Registry 可换成 Avro/Protobuf 转换器
+      - KEY_CONVERTER=org.apache.kafka.connect.json.JsonConverter
+      - VALUE_CONVERTER=org.apache.kafka.connect.json.JsonConverter
+      # 关闭内置 schema,消息只保留 payload;置为 true 则每条消息带 schema 描述,体积更大
+      # CONNECT_ 前缀的变量会被镜像入口脚本映射为对应 worker 属性
+      - CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE=false
+      - CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE=false
+
+      # ---------- REST 对外地址 ----------
+      # 对外公布的主机名/端口,决定 /connectors 等 REST 接口返回的地址
+      - ADVERTISED_HOST_NAME=debezium
+      - ADVERTISED_PORT=8083
+
+      # ---------- 运行时参数 ----------
+      # JVM 堆大小,按数据量调整;默认继承镜像设置
+      - HEAP_OPTS=-Xms512m -Xmx1g
+      # 日志级别:INFO/DEBUG/WARN,排查 CDC 问题时可用 DEBUG
+      - LOG_LEVEL=INFO
+      # 可选:开启 JVM 监控指标(Prometheus)
+      # - ENABLE_JMX_EXPORTER=true
+
+    networks:
+      # 需要同时能访问 kafka(bootstrap/元数据 topic)和 mysql(CDC 源库)
+      - kafka
+      - mysql
+
+    # 镜像已内置官方连接器,Mysql binlog 无需额外插件;如需自定义插件(转换器/脚本引擎),
+    # 挂载到 /kafka/connect 下的子目录即可被自动发现
+    # volumes:
+    #   - ./plugins:/kafka/connect/custom-plugin
+
+networks:
+  kafka:
+    # kafka/docker-compose.yaml 中 kafka-net 的实际网络名(项目名_网络名)
+    # 需先启动 kafka 服务,该网络才存在
+    name: kafka_kafka-net
+    external: true
+  mysql:
+    # mysql/docker-compose.yaml 中 mysql 网络的实际网络名
+    name: mysql_mysql
+    external: true
