@@ -11,6 +11,6 @@ services:
     ports:
       - "8090:80"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-      - ./conf.d:/etc/nginx/conf.d
-      - ./html:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/nginx.conf      # 主配置文件
+      - ./conf.d:/etc/nginx/conf.d              # 站点/服务配置目录
+      - ./html:/usr/share/nginx/html            # 静态站点根目录

@@ -37,7 +37,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
     volumes:
-      - "./data:/kafka/data"
+      - "./data:/kafka/data"   # 消息日志持久化到宿主机 ./data
     # 健康检查：通过 kafka-broker-api-versions 命令验证服务是否就绪
 #    healthcheck:
 #      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions", "--bootstrap-server=localhost:9092"]
@@ -54,9 +54,9 @@ services:
     ports:
       - "8081:8080"
     environment:
-      KAFKA_CLUSTERS_0_NAME: "local"
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:9092"
-      KAFKA_CLUSTERS_0_METRICS_PORT: 9092
+      KAFKA_CLUSTERS_0_NAME: "local"                    # 集群显示名称
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:9092"   # 集群连接地址
+      KAFKA_CLUSTERS_0_METRICS_PORT: 9092               # Metrics 采集端口
     depends_on:
       - kafka
 

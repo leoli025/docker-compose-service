@@ -9,8 +9,8 @@ services:
         max-size: "10m"
         max-file: "5"
     environment:
-      - SWAGGER_JSON=/foo/api.json
+      - SWAGGER_JSON=/foo/api.json    # 要渲染的 OpenAPI/Swagger 文件路径（容器内路径）
     volumes:
-      - ./data/api.json:/foo/api.json
+      - ./data/api.json:/foo/api.json # 挂载本地接口描述文件到容器
     ports:
       - "8083:8080"

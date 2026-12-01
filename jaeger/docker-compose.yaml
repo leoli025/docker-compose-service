@@ -2,7 +2,7 @@ services:
   jaeger:
     image: jaegertracing/all-in-one:latest
     environment:
-      - COLLECTOR_OTLP_ENABLED=true
+      - COLLECTOR_OTLP_ENABLED=true   # 启用 OTLP 接收端，支持 OpenTelemetry 上报链路数据
     ports:
       - "16686:16686"   # Jaeger UI
       - "4317:4317"     # OTLP gRPC

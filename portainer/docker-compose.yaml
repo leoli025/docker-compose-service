@@ -11,7 +11,7 @@ services:
     ports:
       - "9000:9000"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock   # 挂载宿主 Docker，用于管理容器
+      - ./data:/data                                # Portainer 数据持久化（用户、配置等）
     environment:
-      - TZ=Asia/Shanghai
+      - TZ=Asia/Shanghai   # 时区

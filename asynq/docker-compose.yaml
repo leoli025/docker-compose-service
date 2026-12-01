@@ -17,9 +17,10 @@ services:
           memory: 200M
     ports:
       - "8088:8080"
+    # 启动命令：指定连接 Redis 的地址（host.docker.internal 指宿主机）
     command: "./asynqmon --redis-addr=host.docker.internal:6379"
     environment:
-      - REDIS_ADDR=host.docker.internal:6379
-      # - REDIS_PASSWORD=
-      # - REDIS_DB=0
-      # - REDIS_MAX_RETRIES=3
+      - REDIS_ADDR=host.docker.internal:6379   # Redis 地址
+      # - REDIS_PASSWORD=         # Redis 密码（无密码时保持注释）
+      # - REDIS_DB=0              # 使用的 Redis 数据库编号
+      # - REDIS_MAX_RETRIES=3     # Redis 连接最大重试次数

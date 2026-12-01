@@ -9,8 +9,9 @@ services:
         max-size: "10m"
         max-file: "5"
     volumes:
-      - ./data:/data
-      - ./redis.conf:/redis.conf
+      - ./data:/data                  # 数据持久化（RDB/AOF 文件）
+      - ./redis.conf:/redis.conf      # 自定义配置文件
     ports:
       - "6379:6379"
+    # 启动命令：使用挂载的配置文件启动 Redis
     command: redis-server /redis.conf

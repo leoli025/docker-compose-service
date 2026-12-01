@@ -17,5 +17,5 @@ services:
       - RABBITMQ_DEFAULT_USER=admin      # 设置默认用户名
       - RABBITMQ_DEFAULT_PASS=admin123   # 设置默认密码
     volumes:
-      - ./data:/var/lib/rabbitmq
-      - ./log:/var/log/rabbitmq
+      - ./data:/var/lib/rabbitmq    # 数据持久化（消息、队列、用户等）
+      - ./log:/var/log/rabbitmq     # 日志持久化
