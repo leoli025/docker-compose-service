@@ -17,7 +17,7 @@
 | shardingsphere-proxy | 3307                    | 3307                     | -                      |
 | debezium             | 18083                   | 8083                     | http://localhost:18083 |
 | rabbitmq             | 5672<br/>15672          | 5672<br/>15672           | http://localhost:15672 |
-| kafka                | 9092<br/>8081           | 9092<br/>8080            | http://lcoalhost:8081  |
+| kafka                | 9092<br/>8081           | 9092<br/>8080            | http://localhost:8081  |
 | jaeger               | 16686<br/>4317<br/>4318 | 16686<br/>4317<br/>4318  | http://lcoalhost:16686 |
 
 ## docker-compose 基础命令

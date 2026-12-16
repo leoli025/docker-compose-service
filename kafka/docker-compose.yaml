@@ -44,10 +44,17 @@ services:
 #      timeout: 5s
 #      retries: 5
 
-  kafka-ui:
-    image: provectuslabs/kafka-ui:latest
-    container_name: kafka-ui
+  kafbat-ui:
+    # Kafbat UI:kafka-ui 社区维护分支(原 provectuslabs/kafka-ui 已停止维护)
+    # 同时支持 Kafka 消息查看与 Kafka Connect connector 管理,环境变量沿用 KAFKA_CLUSTERS_0_* 写法
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: kafbat-ui
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
     networks:
       - kafka-net
     ports:
@@ -55,7 +62,10 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: "local"                    # 集群显示名称
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:9092"   # 集群连接地址
-      KAFKA_CLUSTERS_0_METRICS_PORT: 9092               # Metrics 采集端口
+      # Kafka Connect:管理 debezium 中的 connector(config/状态/task 重启)
+      # 需先启动 debezium,它加入了同一个 kafka_kafka-net 网络
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: "debezium"
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: "http://debezium:8083"
     depends_on:
       - kafka
 
