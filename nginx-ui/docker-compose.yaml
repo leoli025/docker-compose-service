@@ -12,6 +12,9 @@ services:
       - "80:80"
       - "443:443"
 
+    networks:
+      - nginx-ui
+
     volumes:
       # 整个 nginx 配置目录(conf.d、sites-available/enabled、streams、nginx.conf)
       # 首次启动时此目录必须为空,镜像会自动播种完整默认配置;
@@ -23,3 +26,7 @@ services:
       - ./www:/var/www
       # 可选:挂载 Docker socket 才能在 UI 里管理容器、查看 Docker 信息
       - /var/run/docker.sock:/var/run/docker.sock:ro
+
+networks:
+  nginx-ui:
+    driver: bridge

@@ -13,5 +13,11 @@ services:
       - ./redis.conf:/redis.conf      # 自定义配置文件
     ports:
       - "6379:6379"
+    networks:
+      - redis
     # 启动命令：使用挂载的配置文件启动 Redis
     command: redis-server /redis.conf
+
+networks:
+  redis:
+    driver: bridge

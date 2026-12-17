@@ -12,6 +12,8 @@ services:
     ports:
       - "5672:5672"    # 通信端口
       - "15672:15672"  # 管理界面端口
+    networks:
+      - rabbitmq
     environment:
       - TZ=Asia/Shanghai
       - RABBITMQ_DEFAULT_USER=admin      # 设置默认用户名
@@ -19,3 +21,7 @@ services:
     volumes:
       - ./data:/var/lib/rabbitmq    # 数据持久化（消息、队列、用户等）
       - ./log:/var/log/rabbitmq     # 日志持久化
+
+networks:
+  rabbitmq:
+    driver: bridge

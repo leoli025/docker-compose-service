@@ -69,7 +69,7 @@ networks:
   kafka:
     # kafka/docker-compose.yaml 中 kafka-net 的实际网络名(项目名_网络名)
     # 需先启动 kafka 服务,该网络才存在
-    name: kafka_kafka-net
+    name: kafka_kafka
     external: true
   mysql:
     # mysql/docker-compose.yaml 中 mysql 网络的实际网络名

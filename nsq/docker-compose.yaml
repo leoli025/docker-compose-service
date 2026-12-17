@@ -6,7 +6,7 @@ services:
     # 启动命令：HTTP 端口 4161、TCP 端口 4160，广播地址为容器名 nsqlookupd
     command: /nsqlookupd -http-address 0.0.0.0:4161 -tcp-address 0.0.0.0:4160 -broadcast-address=nsqlookupd
     networks:
-      - nsq-network
+      - nsq
     hostname: nsqlookupd
     ports:
       - "4161:4161"
@@ -27,7 +27,7 @@ services:
       - nsqlookupd
     hostname: nsqd1
     networks:
-      - nsq-network
+      - nsq
     ports:
       - "4151:4151"
       - "4150:4150"
@@ -49,7 +49,7 @@ services:
       - nsqlookupd
     hostname: nsqadmin
     networks:
-      - nsq-network
+      - nsq
     ports:
       - "4171:4171"
     restart: unless-stopped
@@ -60,7 +60,7 @@ services:
         max-file: "5"
 
 networks:
-  nsq-network:
+  nsq:
     driver: bridge
 
 
