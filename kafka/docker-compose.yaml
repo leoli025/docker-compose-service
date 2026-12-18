@@ -6,7 +6,9 @@ services:
     networks:
       - kafka
     ports:
-      - "9092:9092"
+      # 宿主机将 9092 转发到容器内 EXTERNAL 监听器 29092;
+      # 内部监听器 9092 只供同一 Docker 网络中的容器(debezium、kafbat-ui)使用
+      - "9092:29092"
     environment:
       # --- KRaft 模式核心配置 ---
       # 多节点集群才需各节点设置相同的 CLUSTER_ID
@@ -16,17 +18,24 @@ services:
       KAFKA_PROCESS_ROLES: broker,controller
 
       # --- 监听器配置 ---
-      # 定义 Kafka 内部使用的监听器
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
-      # 定义对外公布的监听器地址，客户端通过此地址连接
-      # 若需外部访问，请将 localhost 替换为宿主机IP
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      # 容器内监听三组地址:
+      #   INTERNAL: 供 compose 网络内的容器访问
+      #   EXTERNAL: 映射到宿主机,供宿主机上的客户端(如 Go 服务)访问
+      #   CONTROLLER: KRaft 控制器
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      # 对外公布给客户端的地址;客户端拿到哪个地址取决于它用哪个监听器连接:
+      # 容器内用 kafka:9092 -> 返回 kafka:9092
+      # 宿主机用 localhost:9092 -> 返回 localhost:9092
+      # 若需局域网其他机器访问,把两个 localhost 换成宿主机 IP
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9092
+      # 各监听器对应的安全协议
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
       # 定义 Controller 监听器
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       # 定义 Controller 的投票者
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       # 定义 Broker 间通信的监听器
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
 
       # --- 存储与主题配置 ---
       # Kafka 数据存储目录
