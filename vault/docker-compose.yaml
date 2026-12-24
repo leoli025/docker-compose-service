@@ -1,0 +1,22 @@
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: vault
+    restart: unless-stopped
+    ports:
+      - "8200:8200"
+    networks:
+      - vault
+    volumes:
+      - ./config:/vault/config
+      - ./data/file:/vault/file
+      - ./data/logs:/vault/logs
+      - ./data/init:/vault/init
+      - ./scripts/start.sh:/vault/scripts/start.sh:ro
+    cap_add:
+      - IPC_LOCK
+    command: ["/bin/sh", "/vault/scripts/start.sh"]
+
+networks:
+  vault:
+    driver: bridge
